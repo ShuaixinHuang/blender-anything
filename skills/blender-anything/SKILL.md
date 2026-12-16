@@ -28,7 +28,8 @@ View the sheets, then single frames at full size. Work out:
 - **When it was filmed.** `extract` prints the UTC time; convert it. A clip from 4:47 in the morning has no sun in it, however bright it looks.
 - **What lights it.** Follow shadows back to their source. Often one lamp does nearly everything.
 - **The surfaces**, as a plan: ground, walls, facades, roofs. Rough sizes are fine. Do not assume right angles.
-- **Something of known size**: tiles, bricks, paving, a door (about 2.0 to 2.1 m), a car, an A4 sheet. Extra material such as a floor plan, a robot vacuum map or a satellite view is a useful cross-check; work out its scale rather than trusting it.
+- **Something of known size**: tiles, bricks, paving, a door (about 2.0 to 2.1 m), a car, an A4 sheet.
+- **Any second source**: a floor plan, a satellite view, or a screenshot of a robot vacuum's map. Ask for one if the place is a home. Use it to check the solve, not to replace it, and work out its scale rather than trusting it. A vacuum map is drawn in square cells, often 5 cm: count pixels per cell to get its scale, and read a wall's angle from its staircase (one cell across for every three along is 18.4°). The outline is where the robot could drive, so furniture against a wall looks like wall.
 
 If the scene is mostly foliage, terrain, water or crowds, say early that this method fits badly: it needs corners and flat surfaces. Photogrammetry or Gaussian splatting suits those better.
 
