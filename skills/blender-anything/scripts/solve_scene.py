@@ -297,7 +297,8 @@ class Solver:
         if 'room' in s:
             C = np.array(s['room']['corners']); L(f"room height {s['room']['height']:.3f}")
             for k, n in enumerate(s['room']['names']): L(f"  {n:16s} length {np.linalg.norm(C[(k + 1) % len(C)] - C[k]):.3f}")
-        if not self.grids and not any(r['type'] in ('distance', 'z') for r in self.rel): L('SCALE IS A GUESS: add a grid (tiles, bricks, paving) or a known distance, or say so when you report sizes')
+        sized = lambda r: r['type'] in ('distance', 'z') or (r['type'] == 'from_surface' and abs(r['value']) > .25)    # wall to wall sets scale too
+        if not self.grids and not any(map(sized, self.rel)): L('SCALE IS A GUESS: add a grid (tiles, bricks, paving) or a known distance, or say so when you report sizes')
         g = [self.pn[i] for i in pid if max(s['stderr'][self.pn[i]]) > .1 * self.sc]
         if g: L('poorly placed (standard error over %.2g): ' % (.1 * self.sc) + ', '.join(g))
         lost = [n for n in self.pn if n not in s['points']]

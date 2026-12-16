@@ -8,11 +8,12 @@
     s.at_height('desk corner', 12, 0.76, (110, 960))         # known height
     s.radius('round table', 12, (1.2, -0.4), (468, 760))     # distance from a vertical axis, and height
     s.sun('pole', tip=(2, 1, 2.5), shadow=(3.1, 2.2, 0))     # sun direction from an object and its shadow
+    s.use_scan('work/scan'); s.scan('wall foot', 12, (300, 900))   # what a 3D scan has there (after scan.py align)
 
 Rays that are nearly parallel give a triangulation that looks precise and is not, so tri() prints the
 widest angle between them. Below about 5 degrees, use on() or at_height() instead.
 """
-import json, math
+import json, math, os
 import numpy as np
 from solve_scene import project, ray
 
@@ -47,6 +48,20 @@ class Scene:
     def along(self, surface, X):
         """(u, v, out) of a world position on a surface, the numbers kit.Surface.at() takes."""
         q = self.s['surfaces']['ground' if surface == 'floor' else surface]; d = np.array(X, float) - q['origin']; return tuple(round(float(d @ np.array(q[k])), 3) for k in ('u', 'v', 'normal'))
+
+    def use_scan(self, folder):
+        """The cloud scan.py laid on the solve, for things with nothing to mark: a plain wall, an empty corner."""
+        self.cloud = np.load(os.path.join(folder, 'aligned.npz'))['P'].astype(float)
+
+    def scan(self, name, frame, *pts, within=.03):
+        """The first surface of the scan along the ray through each pixel. None where the scan has nothing."""
+        out = []
+        for p in pts:
+            o, d = self.ray(frame, p); q = self.cloud - o; t = q @ d; T = np.sort(t[(t > .1) & (np.einsum('ij,ij->i', q, q) - t * t < within ** 2)]); X = None
+            first = next((i for i in range(len(T) - 3) if T[i + 3] - T[i] < .05), None)
+            if first is not None: X = o + np.median(T[(T >= T[first]) & (T < T[first] + .05)]) * d
+            out.append(X)
+        print(f'{name:20s} scan', ' '.join('nothing there' if v is None else str(np.round(v, 3)) for v in out)); return out
 
     def radius(self, name, frame, xy, *pts):
         out = []

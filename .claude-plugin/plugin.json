@@ -5,6 +5,6 @@
   "author": { "name": "TiElixir", "url": "https://github.com/TiElixir" },
   "repository": "https://github.com/TiElixir/blender-anything",
   "license": "MIT",
-  "keywords": ["blender", "video", "reconstruction", "camera-solve", "photogrammetry", "3d", "agent-skills"],
+  "keywords": ["blender", "video", "reconstruction", "camera-solve", "photogrammetry", "lidar", "point-cloud", "realityscan", "3d", "agent-skills"],
   "skills": "./skills"
 }

@@ -70,6 +70,8 @@ Other agents that read `SKILL.md` folders can use `skills/blender-anything` dire
 | A phone video | required | Camera path, shapes, colours and light |
 | One known size | recommended | Sets the scale: a tile, a brick, a door. Without it, sizes are only relative |
 | A robot vacuum's floor plan | optional | A second opinion on the room's outline, wall angles and scale |
+| A phone LiDAR scan | optional | Real size with nothing to measure in the video, and a check on walls and heights |
+| A RealityScan or other photogrammetry model | optional | A check on the shape, or the camera solve itself with no marking |
 
 ### The robot vacuum trick
 
@@ -81,6 +83,14 @@ The room at the top of this page was made that way. Its floor tiles set the scal
 - **Scale.** The map is built from 5 cm squares, which gives it a scale of its own. It agreed with the tiles to within about 5%.
 
 Treat the map as a check and not as the plan. It shows where the robot could drive, so furniture against a wall looks like wall. It also knows nothing about heights.
+
+### With a 3D scan
+
+Hand over a scan along with the video. A PLY export is best; OBJ and LAS work too, and Blender converts GLB, FBX and USDZ. The scan can check the solve, give a video its size, or (with RealityScan) supply the cameras. [How to](skills/blender-anything/references/scans.md).
+
+> *"Rebuild this room from living-room.mp4. living-room.ply is a LiDAR scan of it."*
+
+How far to trust one, measured against a survey laser scanner on public data: iPad LiDAR was 2.2 cm out on a typical wall-to-wall distance and within 5 cm for 95%. RealityScan from good stills and one known distance was 1.3 cm out in the one scene tried. Phone video is harder: on a mirrored, glossy bathroom RealityScan placed only a third of the frames. iPhone and third-party app exports are not tested yet.
 
 ## Film it well
 
@@ -100,6 +110,7 @@ flowchart LR
     M --> S[Solve]
     K[Known size] --> S
     R[Vacuum floor plan] -. checks .-> S
+    N[3D scan] -. checks or sizes .-> S
     S --> B[Build]
     B --> L[Match light]
     L --> C[Compare]
@@ -122,6 +133,9 @@ flowchart LR
 | `solve_scene.py` | cameras, surfaces and points, with standard errors |
 | `measure.py` | turn a pixel into a position; find the sun from a shadow |
 | `flatten.py` | look straight at any floor or wall |
+| `scan.py` | clean a 3D scan, find its walls, compare it with the solve |
+| `realityscan.py` | run RealityScan on the frames without its window |
+| `blender/convert_scan.py` | GLB, FBX, USDZ or STL to PLY |
 | `fit_look.py` | the phone's exposure and lens glow |
 | `compare.py` | side-by-side sheets and colour ratios |
 | `blender/kit.py` | build surfaces, objects, cloth, cushions, fur, light, cameras |
@@ -161,6 +175,7 @@ The room at the top also went through several rounds of corrections by hand, and
 - [The workflow](skills/blender-anything/SKILL.md), as your agent reads it
 - [scene.json](skills/blender-anything/references/scene-config.md): the solver's input, and how to mark points well
 - [Light, materials and soft things](skills/blender-anything/references/light-and-materials.md): what reads as real and what does not
+- [3D scans](skills/blender-anything/references/scans.md): phone LiDAR and RealityScan, and how far to trust them
 
 ## Please film kindly
 
