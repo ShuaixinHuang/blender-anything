@@ -1,0 +1,13 @@
+{
+  "name": "blender-anything",
+  "description": "Rebuild a real scene in Blender from a video: true scale, matched camera path, matched light.",
+  "owner": { "name": "TiElixir", "url": "https://github.com/TiElixir" },
+  "plugins": [
+    {
+      "name": "blender-anything",
+      "description": "Rebuild a real scene in Blender from a video: true scale, matched camera path, matched light.",
+      "source": "./",
+      "category": "design"
+    }
+  ]
+}

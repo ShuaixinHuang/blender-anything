@@ -1,0 +1,10 @@
+{
+  "name": "blender-anything",
+  "version": "0.1.0",
+  "description": "Rebuild a real scene in Blender from a video: true scale, matched camera path, matched light.",
+  "author": { "name": "TiElixir", "url": "https://github.com/TiElixir" },
+  "repository": "https://github.com/TiElixir/blender-anything",
+  "license": "MIT",
+  "keywords": ["blender", "video", "reconstruction", "camera-solve", "photogrammetry", "3d", "agent-skills"],
+  "skills": "./skills"
+}
