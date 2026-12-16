@@ -319,6 +319,13 @@ def add_cameras(sol, look=None):
     S.camera = wc; S.frame_start = 1; S.frame_set(1); return out
 
 
+def scan_reference(folder):
+    """The scan, laid on the solve by scan.py, to model against. Never rendered and not listed in the evidence table."""
+    keep = _col[0]; bpy.ops.wm.ply_import(filepath=os.path.abspath(os.path.join(folder, 'aligned.ply'))); o = bpy.context.object
+    for c in list(o.users_collection): c.objects.unlink(o)
+    collection('Scan (reference, not rendered)').objects.link(o); _col[0] = keep; o.name = '_scan'; o.hide_render = True; return o
+
+
 def add_haze(look):
     """Lens haze fitted by fit_look.py, as a compositor group. Widths follow the render height (see render_views.py)."""
     hz = [h for h in look.get('haze', []) if max(h['rgb']) > 1e-4]

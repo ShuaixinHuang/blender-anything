@@ -9,6 +9,16 @@ work/
 *.blend[0-9]*
 *.exr
 *.npy
+*.npz
+
+# scans, and RealityScan projects
+*.ply
+*.obj
+*.las
+*.glb
+*.fbx
+*.usdz
+*.rsproj
 __pycache__/
 *.pyc
 .venv/

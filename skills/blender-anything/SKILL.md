@@ -1,6 +1,6 @@
 ---
 name: blender-anything
-description: Rebuild a real scene in Blender from a phone video, at true scale, with the camera path, lighting and exposure matched to the footage. Works for rooms, shops, streets, facades, courtyards and single objects. Use this whenever someone has a video or a set of overlapping photos of a place or thing and wants it in Blender, wants a 3D model, floor plan, digital twin or set "from this video", wants measurements taken from footage, or wants a render or CG element to line up with or be lit like a real clip, even if they never say "reconstruct" or "camera solve". Also use it to fix a Blender scene whose scale, camera match or lighting does not agree with its reference video.
+description: Rebuild a real scene in Blender from a phone video, at true scale, with the camera path, lighting and exposure matched to the footage. Works for rooms, shops, streets, facades, courtyards and single objects. Use this whenever someone has a video or a set of overlapping photos of a place or thing and wants it in Blender, wants a 3D model, floor plan, digital twin or set "from this video", wants measurements taken from footage, or wants a render or CG element to line up with or be lit like a real clip, even if they never say "reconstruct" or "camera solve". Also use it to fix a Blender scene whose scale, camera match or lighting does not agree with its reference video, and whenever a LiDAR scan, point cloud, or RealityScan or Polycam model of a place comes into it.
 ---
 
 # BLENDER-ANYTHING: video to Blender
@@ -12,6 +12,7 @@ The loop: **frames → marks → solve → measure → build → light → compa
 ## What you need
 
 - Python with `numpy`, `scipy`, `pillow`; `ffmpeg` on PATH; Blender 5 (tested on 5.3; older versions are untested). Check before starting.
+- Optional: a 3D scan of the place (phone LiDAR or photogrammetry), or RealityScan on Windows to make one from the frames.
 - Scripts live in `scripts/` next to this file. `scripts/blender/` runs inside Blender.
 - Build in **background Blender** (`blender -b`). It is faster, and it leaves any Blender the person has open alone. A Blender MCP server is handy for showing the result, not needed for the work.
 - Keep working files in a scratch folder. Only the .blend, the renders and the evidence table belong in the person's folder.
@@ -29,6 +30,7 @@ View the sheets, then single frames at full size. Work out:
 - **What lights it.** Follow shadows back to their source. Often one lamp does nearly everything.
 - **The surfaces**, as a plan: ground, walls, facades, roofs. Rough sizes are fine. Do not assume right angles.
 - **Something of known size**: tiles, bricks, paving, a door (about 2.0 to 2.1 m), a car, an A4 sheet.
+- **A 3D scan.** If the person has a LiDAR or photogrammetry scan, or a LiDAR phone to make one, use it: see "With a 3D scan" below.
 - **Any second source**: a floor plan, a satellite view, or a screenshot of a robot vacuum's map. Ask for one if the place is a home. Use it to check the solve, not to replace it, and work out its scale rather than trusting it. A vacuum map is drawn in square cells, often 5 cm: count pixels per cell to get its scale, and read a wall's angle from its staircase (one cell across for every three along is 18.4°). The outline is where the robot could drive, so furniture against a wall looks like wall.
 
 If the scene is mostly foliage, terrain, water or crowds, say early that this method fits badly: it needs corners and flat surfaces. Photogrammetry or Gaussian splatting suits those better.
@@ -57,6 +59,20 @@ Read the report rather than just the file:
 - Every point has a standard error in `stderr`. Use it: a desk that is 1.40 m ± 2 cm and one that is 1.40 m ± 30 cm are different facts.
 
 Check scale with `scripts/flatten.py`, which shows the ground from straight above: if the tiles come out at 560 mm instead of 600, everything is 7% small. When two ways of counting tiles both fit, use a second size to decide.
+
+## With a 3D scan
+
+Read `references/scans.md` first. In short:
+
+```
+python scripts/scan.py prepare scan.ply work/scan                    # then look at work/scan/plan.png
+python scripts/scan.py align work/scan work/solution.json            # after solving: where do they disagree?
+```
+
+- **Check** every solve against the scan. A gap marked `<-- check` is something to look into on the frames, not something to average away.
+- **Size**: only when the video has nothing of known size, `scan.py feed` passes the scan's distances into a second solve. A tape measure beats a scan. A photogrammetry scan has no size until one distance is measured.
+- **Cameras**: `realityscan.py` and `scan.py cameras` can replace marking and solving. Prove it by laying renders over frames, and fall back to marks if many frames are missing or the mesh is poor.
+- Say which numbers came from the scan, and do not quote it as more exact than it is (a few centimetres).
 
 ## 4. Measure the rest
 
