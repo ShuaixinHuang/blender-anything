@@ -21,7 +21,7 @@ python skills/blender-anything/scripts/compare.py sheet work/courtyard/renders w
 
 ## Ground rules
 
-- **Never commit real footage** of homes or people, or anything derived from it. Use made-up scenes; `examples/make_example.py` is the place to add one.
+- **Never commit real footage** of homes or people, or anything derived from it. (The README demo is the maintainer's own room, shared on purpose.) Use made-up scenes; `examples/make_example.py` is the place to add one.
 - A change to the solver needs a test scene with a known answer.
 - Changes to the advice in `SKILL.md` or `references/` should say what was tried and what happened. "Reads as rock" beats "looks better".
 - Solver and measuring scripts use numpy only. Fitting may use scipy. Blender scripts may use only what ships with Blender.

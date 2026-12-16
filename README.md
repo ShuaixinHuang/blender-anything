@@ -7,9 +7,9 @@
 Give your coding agent a video. It works out where the camera was, measures the scene,<br />
 rebuilds it in Blender, matches the light, and tells you what it measured and what it guessed.
 
-<img src="docs/assets/examples.jpg" alt="Six pairs of pictures, each with the original film frame on the left and the rebuilt Blender render on the right: three of a room lit by an LED strip and three of a sunny courtyard. Walls, furniture, shadows and the glow of the lamp line up." width="900" />
+<img src="docs/assets/hero.gif" alt="Two square videos playing in step. On the left, a phone pans across a room: a hanging egg chair, patterned curtains, a red wardrobe, a cuckoo clock. On the right, the same shot made in Blender, following it frame by frame." width="726" />
 
-<sub>Film frame on the left, rebuilt scene on the right. Both are made-up test scenes with known dimensions, so every error below is a real measurement.</sub>
+<sub>Left: a phone video. Right: the Blender scene rebuilt from it, filmed by a camera that follows the same path.</sub>
 
 </div>
 
@@ -60,6 +60,10 @@ Five minutes of care here matters more than anything later.
 
 ## How well it works
 
+<img src="docs/assets/examples.jpg" alt="Six pairs of pictures, each with the original film frame on the left and the rebuilt Blender render on the right: three of a room lit by an LED strip and three of a sunny courtyard. Walls, furniture, shadows and the glow of the lamp line up." width="900" />
+
+<sub>The two sample scenes, film frame on the left and rebuilt scene on the right. They are made up, so their true dimensions are known and every error below is a real measurement.</sub>
+
 | | night room | courtyard |
 |---|---|---|
 | cameras solved | 24 of 24 | 24 of 24 |
@@ -67,13 +71,15 @@ Five minutes of care here matters more than anything later.
 | focal length | 636 px, true 640 | 642 px, true 640 |
 | exposure, against the true value | within 0.2 stops | within 0.01 stops |
 
-These are clean test films where a script places the marks, with human-sized slips added. Real footage has blur and clutter. On a real 33-second phone clip of a furnished room, 32 of 38 frames solved from rough guesses, with marks 1.6 px off at the median. Room sizes came out within about 5% of a careful hand-tuned solve of the same clip.
+These are clean test films where a script places the marks, with human-sized slips added. Real footage has blur and clutter. On the real 33-second clip at the top of this page, 32 of 38 frames solved from rough guesses, with marks 1.6 px off at the median. Room sizes came out within about 5% of a careful hand-tuned solve of the same clip.
 
 **Works well:** rooms, shops, facades, streets, courtyards, furniture, boxy objects.
 
 **Works badly:** trees, terrain, water, crowds, mirrors and glass walls. Use photogrammetry or Gaussian splatting for those.
 
 **Stays approximate:** cloth folds, small clutter and patterns are made to resemble the original, not copied. Anything the video never shows is a guess, and is labelled as one.
+
+The room at the top also went through several rounds of corrections by hand, and its frame-by-frame path was refined for the demo by aligning renders to the video.
 
 It is not one-click. The agent marks points, reads error reports and goes round several times. A detailed room can take an hour or more.
 
