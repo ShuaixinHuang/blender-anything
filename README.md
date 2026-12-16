@@ -22,7 +22,7 @@
 
 <p align="center">
   <img src="docs/assets/hero.gif" width="626" alt="Four square views of one camera move, playing in step. Top left: a phone pans across a room with a hanging egg chair, patterned curtains, a red wardrobe and a cuckoo clock. Top right: the same shot made in Blender. Bottom left: the scene as a white wireframe on black. Bottom right: the scene in plain grey Workbench shading." />
-  <br /><sub>Four views of the same moment: the phone video, the Blender scene rebuilt from it, its wireframe, and the model in Workbench.<br />It is ordinary geometry that you can select, edit and light again.</sub>
+  <br /><sub>Four views of the same moment: the phone video, the Blender scene rebuilt from it, its wireframe, and the model in Workbench.<br />It is ordinary geometry that you can select, edit and light again. This room was made with Claude Opus 5.5 at xhigh effort.</sub>
 </p>
 
 ## What you get
@@ -58,7 +58,7 @@ pip install numpy scipy pillow
 
 > Rebuild this room in Blender from D:\videos\living-room.mp4. The floor tiles are 60 cm, and floorplan.jpg is my robot vacuum's map.
 
-Other agents that read `SKILL.md` folders can use `skills/blender-anything` directly. Only Claude Code has been tried so far.
+Other agents that read `SKILL.md` folders can use `skills/blender-anything` directly. Only Claude Code has been tried so far, with Claude Opus 5.5.
 
 > [!TIP]
 > No video to hand? Clone the repository and try a sample: *"Rebuild examples/courtyard/clip.mp4 in Blender. The paving slabs are 80 by 50 cm."*
