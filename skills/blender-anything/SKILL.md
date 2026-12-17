@@ -11,17 +11,39 @@ The loop: **frames → marks → solve → measure → build → light → compa
 
 ## What you need
 
-- Python with `numpy`, `scipy`, `pillow`; `ffmpeg` on PATH; Blender 5 (tested on 5.3; older versions are untested). Check before starting.
+- Python 3.10 or newer; `ffmpeg` on PATH; Blender 5 (tested on 5.3; older versions are untested). Check before starting. The Python packages are yours to install: see "Set up Python" below.
 - Optional: a 3D scan of the place (phone LiDAR or photogrammetry), or RealityScan on Windows to make one from the frames.
 - Scripts live in `scripts/` next to this file. `scripts/blender/` runs inside Blender.
 - Build in **background Blender** (`blender -b`). It is faster, and it leaves any Blender the person has open alone. A Blender MCP server is handy for showing the result, not needed for the work.
-- Keep working files in a scratch folder. Only the .blend, the renders and the evidence table belong in the person's folder.
+- Keep working files in a scratch folder. Only the .blend, the renders, the evidence table and `.venv` belong in the person's folder.
+
+## Set up Python
+
+Do this before anything else, and do not ask the person to do it. The packages go in `.venv` in their project folder, never in their system or user Python.
+
+If `.venv` is already there, reuse it and skip the first line: making it again can wipe it. With `uv`:
+
+```
+uv venv --python ">=3.10" .venv
+uv pip install --python .venv "numpy>=1.24" "scipy>=1.10" "pillow>=10"
+```
+
+Keep `--python .venv` on the install, or `uv` may pick another active environment. Without `uv` (the first `python` may be `python3` or `py`):
+
+```
+python -m venv .venv
+.venv/bin/python -m pip install "numpy>=1.24" "scipy>=1.10" "pillow>=10"
+```
+
+**On Windows, write `.venv/Scripts/python` wherever this skill says `.venv/bin/python`.** Run every script that way, from the project folder, with the full path to `scripts/`. There is nothing to activate. Scripts run with `blender -b -P` use Blender's own Python and need none of this.
+
+If it fails, fix the environment or tell the person what is missing. Do not fall back to a plain `pip install`, `--user` or `--break-system-packages`.
 
 ## 1. Look before planning
 
 ```
-python scripts/frames.py extract clip.mp4 work/frames --fps 4
-python scripts/frames.py sheet work/frames work/sheet.jpg
+.venv/bin/python scripts/frames.py extract clip.mp4 work/frames --fps 4
+.venv/bin/python scripts/frames.py sheet work/frames work/sheet.jpg
 ```
 
 View the sheets, then single frames at full size. Work out:
@@ -38,7 +60,7 @@ If the scene is mostly foliage, terrain, water or crowds, say early that this me
 ## 2. Mark points
 
 ```
-python scripts/frames.py grid work/frames work/g.jpg 12 40
+.venv/bin/python scripts/frames.py grid work/frames work/g.jpg 12 40
 ```
 
 Choose 20 to 40 sharp frames that overlap. Read pixel positions of small, unmistakable things (corners, screws, sockets, the end of a rod) off the gridded frames, and write them into `scene.json`. **Read `references/scene-config.md` for the format and what makes a good mark.**
@@ -48,7 +70,7 @@ Aim for 8 to 15 marks in every frame, and for each thing to appear in several fr
 ## 3. Solve
 
 ```
-python scripts/solve_scene.py work/scene.json work/solution.json
+.venv/bin/python scripts/solve_scene.py work/scene.json work/solution.json
 ```
 
 Read the report rather than just the file:
@@ -65,8 +87,8 @@ Check scale with `scripts/flatten.py`, which shows the ground from straight abov
 Read `references/scans.md` first. In short:
 
 ```
-python scripts/scan.py prepare scan.ply work/scan                    # then look at work/scan/plan.png
-python scripts/scan.py align work/scan work/solution.json            # after solving: where do they disagree?
+.venv/bin/python scripts/scan.py prepare scan.ply work/scan                    # then look at work/scan/plan.png
+.venv/bin/python scripts/scan.py align work/scan work/solution.json            # after solving: where do they disagree?
 ```
 
 - **Check** every solve against the scan. A gap marked `<-- check` is something to look into on the frames, not something to average away.
@@ -101,8 +123,8 @@ Colour only means something once exposure is handled, because a phone changes ex
 
 ```
 blender -b work/scene.blend -P scripts/blender/render_views.py -- work/raw --scale 0.25 --samples 64 --raw
-python scripts/fit_look.py work/raw work/frames work/look.json
-python scripts/compare.py colour work/renders work/frames work/patches.json
+.venv/bin/python scripts/fit_look.py work/raw work/frames work/look.json
+.venv/bin/python scripts/compare.py colour work/renders work/frames work/patches.json
 ```
 
 `fit_look.py` finds the phone's exposure for each frame and its lens haze. Pass `look.json` to `add_cameras` and `add_haze`. The exposures should behave like a phone: down when a lamp is in shot, up when looking away. If they jump about, the lights are wrong, not the exposure.
@@ -113,7 +135,7 @@ python scripts/compare.py colour work/renders work/frames work/patches.json
 
 ```
 blender -b work/scene.blend -P scripts/blender/render_views.py -- work/renders --frames 4,13,67
-python scripts/compare.py sheet work/renders work/frames work/compare.jpg 4 13 67
+.venv/bin/python scripts/compare.py sheet work/renders work/frames work/compare.jpg 4 13 67
 ```
 
 Look at the sheet at full size and list what is still wrong before deciding you are done. Change one group of things per round, and when a change makes something worse, say so and go back.
