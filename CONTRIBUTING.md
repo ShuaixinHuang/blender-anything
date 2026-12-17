@@ -4,10 +4,16 @@ Bug reports, fixes and new kinds of scene are all welcome.
 
 ## Set up
 
+Work in a virtual environment, so the packages stay out of your system Python:
+
 ```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python -m unittest discover tests -v
 ```
+
+With [uv](https://docs.astral.sh/uv/), use `uv venv` and `uv pip install -r requirements.txt` instead of the first and third lines.
 
 The tests need no Blender or RealityScan and take a few minutes. To check the whole chain, film one of the made-up scenes and rebuild it (a few minutes on a GPU):
 

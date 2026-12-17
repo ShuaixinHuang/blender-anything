@@ -48,15 +48,11 @@ You need [Blender 5](https://www.blender.org/download/), [ffmpeg](https://ffmpeg
 /plugin install blender-anything@blender-anything
 ```
 
-**2. Install the Python packages:**
-
-```bash
-pip install numpy scipy pillow
-```
-
-**3. Ask:**
+**2. Ask:**
 
 > Rebuild this room in Blender from D:\videos\living-room.mp4. The floor tiles are 60 cm, and floorplan.jpg is my robot vacuum's map.
+
+Your agent installs the Python packages it needs into a `.venv` folder inside your project. Your other Python installs are left alone.
 
 Other agents that read `SKILL.md` folders can use `skills/blender-anything` directly. Only Claude Code has been tried so far, with Claude Opus 5.5.
 
@@ -126,6 +122,8 @@ flowchart LR
 
 <details>
 <summary><b>The scripts</b>, which also work without an agent</summary>
+
+To run them yourself, [set up Python](CONTRIBUTING.md#set-up) first.
 
 | script | what it does |
 |---|---|
