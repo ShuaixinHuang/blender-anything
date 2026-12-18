@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <a href="https://discord.gg/NrqmXJup49"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Join the Discord server" /></a>
+  <br /><a href="https://discord.gg/NrqmXJup49"><b>Join the Discord</b></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/TiElixir/blender-anything/actions/workflows/test.yml"><img src="https://github.com/TiElixir/blender-anything/actions/workflows/test.yml/badge.svg" alt="Test status" /></a>
   <a href="https://www.blender.org/download/"><img src="https://img.shields.io/badge/Blender-5-f0a33a?logo=blender&logoColor=white" alt="Blender 5" /></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white" alt="Python 3.10 or newer" /></a>
