@@ -15,7 +15,7 @@ from scipy.optimize import nnls
 
 p = argparse.ArgumentParser(); p.add_argument('raw'); p.add_argument('frames'); p.add_argument('out'); p.add_argument('--threshold', type=float, default=6.0); p.add_argument('--clamp', type=float, default=600.0); a = p.parse_args()
 lin = lambda x: np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4); lum = np.array([.2126, .7152, .0722])
-R = {int(os.path.basename(f)[2:5]): np.load(f).astype(float) for f in sorted(glob.glob(os.path.join(a.raw, 'r_*.npy')))}
+R = {int(os.path.basename(f)[2:-4]): np.load(f).astype(float) for f in sorted(glob.glob(os.path.join(a.raw, 'r_*.npy')))}
 h, w = next(iter(R.values())).shape[:2]; V = {f: lin(np.asarray(Image.open(os.path.join(a.frames, f'f_{f:03d}.jpg')).convert('RGB').resize((w, h), Image.BOX)).astype(float) / 255) for f in R}
 S = [.0125, .044, .14, .34]                                             # blur widths as a share of image height
 B = {f: [np.stack([blur(np.clip(R[f][..., c], 0, a.clamp) * (R[f][..., c] > a.threshold), s * h, mode='constant') for c in range(3)], -1) for s in S] for f in R}
