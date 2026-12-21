@@ -12,8 +12,10 @@
   <a href="https://www.blender.org/download/"><img src="https://img.shields.io/badge/Blender-5-f0a33a?logo=blender&logoColor=white" alt="Blender 5" /></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white" alt="Python 3.10 or newer" /></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-d97757?logo=claude&logoColor=white" alt="Claude Code plugin" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fb950" alt="MIT license" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fb950" alt="MIT license" /></a><br>
+   <a href="https://pahadiji.github.io/star-catcher/r/TiElixir/blender-anything/"><img src="https://pahadiji.github.io/star-catcher/badge/TiElixir/blender-anything/trending.svg" alt="Star Catcher trending rank" /></a>
 </p>
+
 
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> ·
