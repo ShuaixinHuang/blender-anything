@@ -177,6 +177,7 @@ class Solver:
     def repair(self):
         """Undo early mistakes: lift out what disagrees with its neighbours and put it back from the rest."""
         miss = self.miss(); cams, pts = {}, {}
+        if not miss: self.place(); return 0
         for (i, f), e in miss.items(): cams.setdefault(f, []).append(e); pts.setdefault(i, []).append(e)
         lim = max(8.0, 4 * np.median(list(miss.values()))); bad = [f for f, e in cams.items() if np.median(e) > lim or len(e) < 4]; n = 0
         for f in sorted(bad, key=lambda f: -len(cams[f]))[:max(1, len(self.cam) // 3)]:
@@ -222,7 +223,7 @@ class Solver:
             N, D = self.S.planes(x[:ns]); Y = Yfull.copy(); Y[pid] = x[b:b + 3 * npt].reshape(-1, 3); return N, D, self.P.xyz(Y, N, D), x[b + 3 * npt:].reshape(-1, 6)
 
         def fun(x):
-            N, D, X, C = parts(x); R = cam_R(C[:, 3:]); f, k = x[ns] * self.f0, x[ns + 1]; out = [((project(f, k, self.size, C[mc, :3], R[mc], X[pid][mi]) - mu) / sig).ravel()]
+            N, D, X, C = parts(x); R = cam_R(C[:, 3:]); f, k = x[ns] * self.f0, x[ns + 1]; out = [((project(f, k, self.size, C[mc, :3], R[mc], X[pid][mi]) - mu) / sig).ravel()] if M else []
             if Q: out.append(((project(f, k, self.size, C[qc, :3], R[qc], self.grid_xyz(N, D, x[a:b].reshape(-1, 3), qg, qij)) - quv) / (.7 * sig)).ravel())
             out += [(x[:ns] - self.S.x0) / self.S.sig, [(x[ns] - 1) / (.3 if nc > 5 else .03), k / (.1 if nc > 5 else .01)], (x[b:b + 3 * npt] - Y0.ravel()) * pw / self.sc, (C[:, :3] - C0[:, :3]).ravel() * pw / self.sc, C[:, 5] * .4]
             # the world may slide along the first wall (or anywhere, with no walls) without changing a single mark: pin that
@@ -243,14 +244,14 @@ class Solver:
         x, r, H, _ = minimise(fun, x0, steps, None, iters); N, D, X, C = parts(x); self.sx = x[:ns]; self.f, self.k1 = x[ns] * self.f0, x[ns + 1]; self.gx = x[a:b].reshape(-1, 3)
         for k, i in enumerate(pid): self.Y[i] = X[i]
         for k, f in enumerate(fr): self.cam[f] = C[k]
-        e = np.linalg.norm(project(self.f, self.k1, self.size, C[mc, :3], cam_R(C[mc, 3:]), X[pid][mi]) - mu, axis=1)
+        e = np.linalg.norm(project(self.f, self.k1, self.size, C[mc, :3], cam_R(C[mc, 3:]), X[pid][mi]) - mu, axis=1) if M else np.empty(0)
         if not final: return e
+        ge = np.linalg.norm(project(self.f, self.k1, self.size, C[qc, :3], cam_R(C[qc, 3:]), self.grid_xyz(N, D, self.gx, qg, qij)) - quv, axis=1) if Q else None
         # standard errors: marks are good to about the typical miss, never better than a pixel
-        px = max(1.0, float(np.median(e)) / 1.18); Cv = np.linalg.pinv(H, hermitian=True) * (px / sig) ** 2; se = np.zeros((len(self.pn), 3)); dX = np.zeros((len(self.pn), 3, ns))
+        px = max(1.0, float(np.median(e if M else ge)) / 1.18); Cv = np.linalg.pinv(H, hermitian=True) * (px / sig) ** 2; se = np.zeros((len(self.pn), 3)); dX = np.zeros((len(self.pn), 3, ns))
         for c in range(ns): y = x.copy(); y[c] += 1e-6; dX[:, :, c] = (parts(y)[2] - X) / 1e-6
         for k, i in enumerate(pid):
             A = N[self.P.on[i]]; Pm = np.eye(3) - (A.T @ np.linalg.solve(A @ A.T + 1e-9 * np.eye(len(A)), A) if len(A) else 0); j = list(range(ns)) + list(range(b + 3 * k, b + 3 * k + 3)); B = np.hstack([dX[i], Pm]); se[i] = np.sqrt(np.maximum(np.diag(B @ Cv[np.ix_(j, j)] @ B.T), 0))
-        ge = np.linalg.norm(project(self.f, self.k1, self.size, C[qc, :3], cam_R(C[qc, 3:]), self.grid_xyz(N, D, self.gx, qg, qij)) - quv, axis=1) if Q else None
         return e, M, pid, fr, X, se, N, D, ge, Cv[:ns, :ns]
 
     def enrol(self):
@@ -290,9 +291,15 @@ class Solver:
     def result(self, e, M, pid, fr, X, se, N, D, ge, Cs):
         S = self.S; nobs = {f: 0 for f in fr}; miss = {f: [] for f in fr}
         for (k, c, _), v in zip(M, e): nobs[fr[c]] += 1; miss[fr[c]].append(v)
+        # With no named points, grid joints are the only reprojection measurements.
+        errors = e
+        if not M:
+            errors = ge
+            for (_, f, _, _), v in zip((m for m in self.gmarks if m[1] in nobs), ge):
+                nobs[f] += 1; miss[f].append(v)
         surf = {}
         for i, n in enumerate(S.names): o, u, v = S.frame(N, D, i); surf[n] = {'type': S.kind[i], 'normal': N[i].tolist(), 'd': float(D[i]), 'origin': o.tolist(), 'u': u.tolist(), 'v': v.tolist()}
-        out = {'image_size': self.size, 'extract_fps': self.cfg.get('extract_fps'), 'f': float(self.f), 'k1': float(self.k1), 'surfaces': surf, 'median_px': float(np.median(e)), 'p90_px': float(np.percentile(e, 90)),
+        out = {'image_size': self.size, 'extract_fps': self.cfg.get('extract_fps'), 'f': float(self.f), 'k1': float(self.k1), 'surfaces': surf, 'median_px': float(np.median(errors)), 'p90_px': float(np.percentile(errors, 90)),
                'points': {self.pn[i]: X[i].tolist() for i in pid}, 'stderr': {self.pn[i]: se[i].round(4).tolist() for i in pid}, 'seen_in': {self.pn[i]: sum(1 for m in M if pid[m[0]] == i) for i in pid},
                'cameras': {str(f): {'pos': self.cam[f][:3].tolist(), 'yaw': float(self.cam[f][3]), 'pitch': float(self.cam[f][4]), 'roll': float(self.cam[f][5]), 'R': cam_R(self.cam[f][3:]).tolist(), 'n_marks': nobs[f], 'median_px': float(np.median(miss[f])) if miss[f] else None} for f in fr},
                'grids': [{'surface': G.get('surface', 'ground'), 'pitch': G['pitch'], 'origin': self.gx[k, :2].tolist(), 'angle': float(self.gx[k, 2])} for k, G in enumerate(self.grids)]}
