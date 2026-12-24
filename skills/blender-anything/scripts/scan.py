@@ -58,7 +58,7 @@ def read_ply(path):
                 if any((A['n_' + q] != A['n_' + q][0]).any() for q, _ in lists): sys.exit(f'{path}: faces of mixed size; export triangles')
                 F = fan(A[p].astype(np.int64))
             else: f.seek(start + n * d.itemsize)
-    return V.astype(np.float32), F, '\n'.join(head)
+    return V, F, '\n'.join(head)
 
 
 def read_obj(path):
@@ -70,7 +70,7 @@ def read_obj(path):
                 q = [int(t.split('/')[0]) for t in line.split()[1:]]; q = [i - 1 if i > 0 else len(V) + i for i in q]
                 F += [(q[0], q[k], q[k + 1]) for k in range(1, len(q) - 1)]
             elif line.startswith('#'): head.append(line.strip())
-    return np.array(V, np.float32), np.array(F, np.int64) if F else None, '\n'.join(head)
+    return np.array(V, float), np.array(F, np.int64) if F else None, '\n'.join(head)
 
 
 def read_las(path):
@@ -256,6 +256,7 @@ def prepare(a):
         if os.path.exists(os.path.join(a.out, f)): os.remove(os.path.join(a.out, f))
     V, F, head = read(a.scan); photo = bool(re.search('RealityScan|RealityCapture', head)); kind = a.kind or ('photo' if photo else 'lidar')
     up = a.up or ('y' if a.scan.lower().endswith('.obj') and not photo else 'z')
+    # Subtract the survey origin before rounding to float32: a step at 4,000,000 m is 25 cm.
     base = np.median(V[::max(1, len(V) // 100_000)], 0).astype(float); V = (V - base).astype(np.float32)
     Rup = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float) if up == 'y' else np.eye(3); V = V @ Rup.T.astype(np.float32)
     dropped = 0.0; area = None
