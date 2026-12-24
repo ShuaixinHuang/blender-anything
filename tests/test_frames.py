@@ -1,5 +1,6 @@
 """Frame k must be the picture filmed at (k - 1) / fps seconds: the solver and the camera path both count on it."""
 import argparse, contextlib, io, os, shutil, subprocess, sys, tempfile, unittest
+from pathlib import Path
 from unittest import mock
 import numpy as np
 
@@ -52,6 +53,32 @@ class Rerun(unittest.TestCase):
             with mock.patch.object(frames.subprocess, 'run', ffmpeg_fails), self.assertRaises(subprocess.CalledProcessError):
                 frames.extract(argparse.Namespace(video=clip, dir=out, fps=2))
             self.assertEqual(sorted(os.listdir(out)), [f'f_{k:03d}.jpg' for k in range(1, 13)])
+
+
+class StagedFrames(unittest.TestCase):
+    def check_failed_rerun(self, first):
+        with tempfile.TemporaryDirectory() as d:
+            old = Path(d) / 'f_001.jpg'
+            frames.Image.new('RGB', (8, 8), 'blue').save(old)
+            original = old.read_bytes()
+
+            def run(cmd, **kwargs):
+                if cmd[0] == 'ffprobe':
+                    info = '{"streams":[{"codec_type":"video"}],"format":{"duration":"1"}}'
+                    return subprocess.CompletedProcess(cmd, 0, stdout=info)
+                self.assertEqual(cmd[0], 'ffmpeg')
+                if first is not None:
+                    Path(cmd[-1]).with_name('f_001.jpg').write_bytes(first)
+                return subprocess.CompletedProcess(cmd, 0)
+
+            with mock.patch.object(frames.subprocess, 'run', run), self.assertRaises(OSError):
+                frames.extract(argparse.Namespace(video='clip.mp4', dir=d, fps=4))
+            self.assertEqual(os.listdir(d), [old.name])
+            self.assertEqual(old.read_bytes(), original)
+
+    def test_empty_output_keeps_previous_frames(self): self.check_failed_rerun(None)
+
+    def test_unreadable_first_frame_keeps_previous_frames(self): self.check_failed_rerun(b'broken')
 
 
 if __name__ == '__main__': unittest.main()

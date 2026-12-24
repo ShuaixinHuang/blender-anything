@@ -26,11 +26,15 @@ def extract(a):
     try:
         # round=up: frame k is the one at (k - 1) / fps seconds. ffmpeg's default hands back a frame about 0.1 s later.
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-vf', f'fps={a.fps}:round=up', '-q:v', '2', os.path.join(new, 'f_%03d.jpg')], check=True)
+        # ffmpeg can exit successfully without producing a usable first frame.
+        if not os.path.isfile(os.path.join(new, 'f_001.jpg')):
+            raise OSError('ffmpeg produced no first frame')
+        im = load(new, 1)
         for f in frame_files(a.dir): os.remove(os.path.join(a.dir, f))
         for f in os.listdir(new): os.replace(os.path.join(new, f), os.path.join(a.dir, f))
     finally:
         shutil.rmtree(new, ignore_errors=True)
-    n = len(frame_files(a.dir)); im = load(a.dir, 1)
+    n = len(frame_files(a.dir))
     print(f"{n} frames, {im.width}x{im.height} after rotation, {float(j['format']['duration']):.1f}s, colour transfer {v.get('color_transfer')}")
     print('filmed (UTC, convert to local time before assuming daylight):', j['format'].get('tags', {}).get('creation_time', 'unknown'))
 
