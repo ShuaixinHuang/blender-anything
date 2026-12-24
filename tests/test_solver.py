@@ -7,7 +7,7 @@ import math, os, sys, unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'skills', 'blender-anything', 'scripts'))
-from solve_scene import cam_R, project, solve
+from solve_scene import Solver, cam_R, project, solve
 
 SIZE, F = [720, 1280], 830.0
 
@@ -35,6 +35,19 @@ def errors(sol, truth):
     for _ in range(5):
         a, b = A[keep, :2].mean(0), B[keep, :2].mean(0); U, _, Vt = np.linalg.svd((A[keep, :2] - a).T @ (B[keep, :2] - b)); R = U @ np.diag([1, np.linalg.det(U @ Vt)]) @ Vt; P = np.c_[(A[:, :2] - a) @ R + b, A[:, 2]]; e = np.linalg.norm(P - B, axis=1); keep = e <= np.quantile(e, .8)
     return dict(zip(n, e))
+
+
+class SlopedGrid(unittest.TestCase):
+    def test_shallow_ramp(self):
+        """Eight half-metre tiles along a two-degree ramp rise by almost 14 cm."""
+        a = math.radians(2)
+        end = [4 * math.cos(a), 0, 1 + 4 * math.sin(a)]
+        ramp = {'type': 'plane', 'points': [[0, 0, 1], end, [0, 2, 1]]}
+        grid = {'surface': 'ramp', 'pitch': .5, 'obs': []}
+        s = Solver({'image_size': SIZE, 'points': {}, 'surfaces': {'ramp': ramp}, 'grids': [grid]})
+        N, D = s.S.planes(s.sx)
+        joints = s.grid_xyz(N, D, s.gx, np.zeros(2, int), np.array([[8, 0], [8, 4]]))
+        np.testing.assert_allclose(joints, [end, [end[0], 2, end[2]]], atol=1e-10, rtol=0)
 
 
 class Room(unittest.TestCase):

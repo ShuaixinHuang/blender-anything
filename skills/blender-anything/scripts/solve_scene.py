@@ -74,7 +74,16 @@ class Surfaces:
 
     def frame(self, N, D, i):
         """Origin and in-plane axes, so positions can be read as metres along (u) and up (v)."""
-        n = N[i]; u = np.array([1.0, 0, 0]) if abs(n[2]) > .999 else np.cross(n, UP) * (1 if self.kind[i] == 'vertical' else -1); u /= np.linalg.norm(u); o = self.org[i]; return o - (n @ o - D[i]) * n, u, np.cross(n, u) if abs(n[2]) > .999 else np.cross(n, u) * np.sign(np.cross(n, u)[2])
+        n, o = N[i], self.org[i]
+        level = abs(n[2]) > .999
+        if level:
+            # Project world X onto the plane so a grid follows even a shallow slope.
+            u = np.array([1.0, 0, 0]) - n[0] * n
+        else:
+            u = np.cross(n, UP) * (1 if self.kind[i] == 'vertical' else -1)
+        u /= np.linalg.norm(u)
+        v = np.cross(n, u)
+        return o - (n @ o - D[i]) * n, u, v if level else v * np.sign(v[2])
 
 
 class Points:
